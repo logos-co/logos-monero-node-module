@@ -110,14 +110,21 @@ impl LocalNode for MonerodLocal {
     fn status(&self) -> std::result::Result<Value, String> {
         monerod_module::MonerodModuleClient::new()
             .status_with_timeout(LOCAL_BUDGET)
+            .map(object)
             .map_err(why)
     }
 
     fn config(&self, network: &str) -> std::result::Result<Value, String> {
         monerod_module::MonerodModuleClient::new()
             .get_config_with_timeout(network, LOCAL_BUDGET)
+            .map(object)
             .map_err(why)
     }
+}
+
+/// The generated client answers a map as a `BTreeMap`; the node reads it as the JSON object it was.
+fn object(map: std::collections::BTreeMap<String, Value>) -> Value {
+    Value::Object(map.into_iter().collect())
 }
 
 /// The SDK's error text ends in a `{ "code", ... }` object; name the absent case plainly.
